@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Film } from "lucide-react";
 
 const CLIPS = [
   { src: "/media/hero/floral.mp4", poster: "/media/hero/floral.jpg", label: "Floral print" },
@@ -32,8 +33,14 @@ export function HeroReel({ children }: { children: React.ReactNode }) {
     const v = videoRef.current;
     if (!v || reduce) return;
     const attempt = v.play();
-    if (attempt && typeof attempt.catch === "function") {
-      attempt.catch(() => setControls(true));
+    if (attempt && typeof attempt.then === "function") {
+      attempt
+        .then(() => setControls(false))
+        .catch((err: unknown) => {
+          // Only a real autoplay block shows the controls. Switching clips interrupts the
+          // previous request (AbortError), which must not leave the player visible.
+          if (err instanceof DOMException && err.name === "NotAllowedError") setControls(true);
+        });
     }
   }, [index, reduce]);
 
@@ -76,7 +83,8 @@ export function HeroReel({ children }: { children: React.ReactNode }) {
           {children}
 
           <div role="group" aria-label="Choose a video" className="mt-7 flex items-center gap-2 md:mt-10">
-            <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.2em] opacity-80">Clip</span>
+            <Film className="mr-1 h-4 w-4 opacity-80" aria-hidden="true" />
+            <span className="sr-only">Choose a clip</span>
             {CLIPS.map((c, i) => (
               <button
                 key={c.src}
