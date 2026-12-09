@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+/*
+  Colour system. Every colour is a token, so Tailwind classes such as bg-brown, text-espresso or
+  bg-blush/40 change automatically between light, dark and system modes.
+  - light: the default palette
+  - dark: used when data-theme="dark", or when data-theme is unset and the device is in dark mode
+  The attribute is set by the ThemeToggle and by an inline script in the root layout,
+  so the first paint already uses the saved choice.
+*/
+@theme inline {
+  /* Surfaces */
+  --color-cream: var(--c-cream); /* page background */
+  --color-linen: var(--c-linen); /* soft panels, footer, image wells */
+  --color-surface: var(--c-surface); /* cards, inputs */
+  --color-beige: var(--c-beige); /* warm neutral, badges */
+
+  /* Brand accents */
+  --color-blush: var(--c-blush); /* soft pink highlight */
+  --color-blush-soft: var(--c-blush-soft); /* very light pink wash */
+  --color-blush-deep: var(--c-blush-deep); /* pink for links and focus */
+  --color-rose: var(--c-rose); /* sale and alerts */
+  --color-brown: var(--c-brown); /* primary buttons */
+  --color-brown-hover: var(--c-brown-hover);
+  --color-gold: var(--c-gold); /* featured and clearance */
+
+  /* Status */
+  --color-sage: var(--c-sage); /* thrifted badge, available */
+  --color-sage-ink: var(--c-sage-ink);
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+  --color-danger: var(--c-danger);
+
+  /* Text */
+  --color-espresso: var(--c-espresso);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+
+  --font-display: var(--font-display-src), "Didot", Georgia, serif;
+  --font-sans: var(--font-sans-src), "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --c-cream: #fdf6f3; /* blush-white page */
+  --c-linen: #f8e9e5; /* blush panels and footer */
+  --c-surface: #fffdfc;
+  --c-beige: #ecd9cd;
+  --c-blush: #f2c6c5; /* signature pink */
+  --c-blush-soft: #fcebe8;
+  --c-blush-deep: #a4505e; /* italic accents and links */
+  --c-rose: #b24a5c; /* sale */
+  --c-brown: #5d3b2e; /* primary buttons */
+  --c-brown-hover: #442a20;
+  --c-gold: #c09a62;
+  --c-sage: #d5e0cb;
+  --c-sage-ink: #3c5335;
+  --c-success: #3d6e50;
+  --c-warning: #a86a1e;
+  --c-danger: #a3403a;
+  --c-espresso: #2b1d18;
+  --c-muted: #7c6160;
+  --c-line: #ecd7d2;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* System mode: only when the user has not chosen light or dark explicitly */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-cream: #120e0c;
+    --c-linen: #1b1512;
+    --c-surface: #221b17;
+    --c-beige: #3b2d25;
+    --c-blush: #5e4241;
+    --c-blush-soft: #2e2020;
+    --c-blush-deep: #e8b3ae;
+    --c-rose: #e08f8a;
+    --c-brown: #e2c2ab;
+    --c-brown-hover: #efd6c4;
+    --c-gold: #d9b77e;
+    --c-sage: #3e4d3a;
+    --c-sage-ink: #cfe3c5;
+    --c-success: #95cfa9;
+    --c-warning: #e9b26b;
+    --c-danger: #f09a93;
+    --c-espresso: #f5ebe3;
+    --c-muted: #a99385;
+    --c-line: #3a2e27;
+  }
+}
+
+:root[data-theme="dark"] {
+  --c-cream: #120e0c;
+  --c-linen: #1b1512;
+  --c-surface: #221b17;
+  --c-beige: #3b2d25;
+  --c-blush: #5e4241;
+  --c-blush-soft: #2e2020;
+  --c-blush-deep: #e8b3ae;
+  --c-rose: #e08f8a;
+  --c-brown: #e2c2ab;
+  --c-brown-hover: #efd6c4;
+  --c-gold: #d9b77e;
+  --c-sage: #3e4d3a;
+  --c-sage-ink: #cfe3c5;
+  --c-success: #95cfa9;
+  --c-warning: #e9b26b;
+  --c-danger: #f09a93;
+  --c-espresso: #f5ebe3;
+  --c-muted: #a99385;
+  --c-line: #3a2e27;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--c-cream);
+  color: var(--c-espresso);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Text on brown and other solid buttons stays readable in both modes */
+.bg-brown {
+  color: var(--c-cream);
+}
+
+::selection {
+  background: var(--c-blush);
+  color: var(--c-espresso);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    transition: none;
+  }
+}
+
+/* Horizontal rails for phone: scroll-snap with hidden scrollbars */
+.rail {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-blush-deep);
+  outline-offset: 2px;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Shared form control used across the admin and checkout forms */
+.input {
+  width: 100%;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  padding: 0.7rem 0.9rem;
+  font-size: 15px;
+  color: var(--c-espresso);
+  border-radius: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input:focus {
+  border-color: var(--c-brown);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-blush) 55%, transparent);
+  outline: none;
+}
+
+/*
+  Every button and button-style link gets a visible hover and press effect, so it is clear what can be clicked.
+  Colour changes come from the component classes; this adds a lift, a soft shadow and a brightness change to all of them.
+*/
+button:not(:disabled),
+a[href][class*="inline-flex"],
+a[href][class*="border"],
+a[href][class*="bg-"],
+a[href][class*="rounded-full"] {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease, color 0.18s ease;
+}
+button:not(:disabled):hover,
+a[href][class*="inline-flex"]:hover,
+a[href][class*="border"]:hover,
+a[href][class*="bg-"]:hover,
+a[href][class*="rounded-full"]:hover {
+  opacity: 0.86;
+}
+button:not(:disabled):active,
+a[href][class*="inline-flex"]:active,
+a[href][class*="border"]:active {
+  opacity: 0.72;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Typography: a comfortable reading size on phones, balanced headings and well-spaced paragraphs */
+@layer base {
+  body {
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+}
+
+/* Hero headline words ease in each time the headline scrolls into view, and reset when it leaves */
+@keyframes heroWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-word {
+  display: inline-block;
+}
+.js-reveal .hero-words:not(.is-in) .hero-word {
+  opacity: 0;
+}
+.hero-words.is-in .hero-word {
+  animation: heroWordIn 0.8s cubic-bezier(0.4, 0, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 250ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-words .hero-word {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* Scroll reveal: content eases in as it reaches the screen and eases out when it leaves */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease-in, transform 0.8s ease-in;
+}
+.js-reveal .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

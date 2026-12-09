@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Almond Knit Top placeholder">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6EEE5"/><stop offset="1" stop-color="#E9B9B6"/></linearGradient></defs>
+  <rect width="400" height="500" fill="url(#g)"/>
+  <path d="M150 130 L250 130 L300 200 L270 226 L256 196 L256 330 L144 330 L144 196 L130 226 L100 200 Z" fill="#6E4F3E" opacity=".28"/>
+  <text x="24" y="474" font-family="Georgia, serif" font-size="13" letter-spacing="3" fill="#6E4F3E">PLACEHOLDER · REPLACE IN ADMIN</text>
+</svg>
