@@ -1,10 +1,13 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
 
 export type FilterOption = { label: string; href: string; active: boolean };
 
-// A dropdown built on <details>, so it opens and closes without JavaScript.
-// Each option is a link, so choosing one applies the filter immediately.
+// A dropdown built on <details>. It opens and closes without a page reload.
+// It closes itself when an option is chosen, when you tap outside it, and on Escape.
 export function FilterDropdown({
   label,
   value,
@@ -18,8 +21,26 @@ export function FilterDropdown({
   align?: "start" | "end";
   className?: string;
 }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      const el = ref.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && ref.current?.open) ref.current.open = false;
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   return (
-    <details className={`group relative min-w-0 ${className}`}>
+    <details ref={ref} className={`group relative min-w-0 ${className}`}>
       <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-full border border-blush-deep/25 bg-surface px-5 transition hover:border-brown group-open:border-brown [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-muted">{label}</span>
@@ -29,6 +50,10 @@ export function FilterDropdown({
       </summary>
       <ul
         aria-label={label}
+        onClick={(e) => {
+          // Choosing an option closes the panel straight away; the link then applies the filter.
+          if ((e.target as HTMLElement).closest("a") && ref.current) ref.current.open = false;
+        }}
         className={`absolute top-[calc(100%+8px)] z-30 max-h-80 w-full min-w-[12rem] overflow-y-auto rounded-[24px] border border-blush bg-surface p-2 shadow-[0_24px_48px_-20px_rgba(93,59,46,0.4)] ${
           align === "end" ? "right-0" : "left-0"
         }`}
