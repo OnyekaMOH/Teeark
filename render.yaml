@@ -39,7 +39,7 @@ services:
     plan: starter
     schedule: "0 7 * * *" # 07:00 UTC = 08:00 Lagos, daily
     buildCommand: echo "no build needed"
-    startCommand: curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/stockpile"
+    startCommand: 'curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/stockpile"'
     envVars:
       - key: CRON_SECRET
         fromService:
