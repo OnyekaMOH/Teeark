@@ -341,6 +341,8 @@ const HERO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" 
 </svg>`;
 
 async function main() {
+  // PRODUCTS_ONLY=1 adds the store settings, the admin account and the products, but no demo customer or order.
+  const productsOnly = process.env.PRODUCTS_ONLY === "1";
   const root = path.join(process.cwd(), "public");
   mkdirSync(path.join(root, "products"), { recursive: true });
   writeFileSync(path.join(root, "hero.svg"), HERO_SVG);
@@ -350,13 +352,15 @@ async function main() {
   }
 
   const adminEmail = process.env.ADMIN_EMAIL ?? "admin@teeark.test";
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "ChangeMe-Teeark-2026";
+  const adminPassword = process.env.ADMIN_PASSWORD ?? (productsOnly ? "" : "ChangeMe-Teeark-2026");
+  if (productsOnly && !adminPassword) throw new Error("Set ADMIN_PASSWORD before running with PRODUCTS_ONLY=1.");
   await db
     .insert(users)
     .values({ email: adminEmail, name: "Teeark Admin", role: "admin", passwordHash: await hashPassword(adminPassword) })
     .onConflictDoNothing();
 
   const demoEmail = "demo@teeark.test";
+  if (!productsOnly) {
   await db
     .insert(users)
     .values({
@@ -367,6 +371,7 @@ async function main() {
       passwordHash: await hashPassword("Demo-Teeark-2026"),
     })
     .onConflictDoNothing();
+  }
 
   const productRows: { id: string; slug: string; name: string; priceKobo: number }[] = [];
   for (const [index, p] of PRODUCTS.entries()) {
@@ -400,6 +405,7 @@ async function main() {
     productRows.push(saved);
   }
 
+  if (!productsOnly) {
   // A demo paid order and stockpile for the registered demo customer, so the account pages show real data.
   const [demo] = await db.select().from(users).where(eq(users.email, demoEmail)).limit(1);
   const existingDemoOrder = await db.select().from(orders).where(eq(orders.ref, "TK-DEMO0001")).limit(1);
@@ -453,8 +459,9 @@ async function main() {
     });
   }
 
+  }
   await db.execute(sql`select 1`);
-  console.log(`Seeded ${productRows.length} products, admin ${adminEmail}, demo customer ${demoEmail}.`);
+  console.log(`Seeded ${productRows.length} products and admin ${adminEmail}${productsOnly ? "" : `, demo customer ${demoEmail}`}.`);
   process.exit(0);
 }
 
