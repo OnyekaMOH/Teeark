@@ -48,7 +48,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const requestHeaders = await headers();
   const host = requestHeaders.get("host") ?? "localhost:3000";
   const proto = host.startsWith("localhost") ? "http" : "https";
-  const siteUrl = process.env.SITE_URL ?? `${proto}://${host}`;
+  const siteUrl = process.env.SITE_URL || `${proto}://${host}`;
 
   let redirectUrl: string;
   let orderRef: string;

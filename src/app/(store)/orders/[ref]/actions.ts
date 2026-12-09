@@ -17,7 +17,7 @@ export async function retryPaymentAction(formData: FormData) {
   if (!allowed) throw new Error("Not allowed");
 
   const host = (await headers()).get("host") ?? "localhost:3000";
-  const siteUrl = process.env.SITE_URL ?? `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
+  const siteUrl = process.env.SITE_URL || `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
   const { redirectUrl } = await retryPayment(ref, siteUrl);
   redirect(redirectUrl);
 }

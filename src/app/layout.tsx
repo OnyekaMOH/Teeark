@@ -19,7 +19,7 @@ const sans = Jost({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: "Teeark | Women's fashion, new and thrifted", template: "%s | Teeark" },
   description:
     "Teeark is a women's boutique for new and thrifted clothing. Shop dresses, tops, skirts, playsuits and two-piece sets with secure online payment.",
