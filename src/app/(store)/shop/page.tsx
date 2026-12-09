@@ -121,7 +121,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           label="Sort"
           value={SORTS.find((s) => s.value === sp.sort)?.label ?? "Newest"}
           align="end"
-          className="w-56 shrink-0"
+          compact
+          className="shrink-0"
           options={SORTS.map((s) => ({ label: s.label, href: link({ sort: s.value }), active: (sp.sort ?? "newest") === s.value }))}
         />
       </div>
