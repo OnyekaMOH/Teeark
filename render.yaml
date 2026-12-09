@@ -1,19 +1,23 @@
-# Render Blueprint for Teeark. Render reads this file when you create the Blueprint from the dashboard.
+# Render Blueprint for Teeark (free tier). Render reads this file when you create the Blueprint from the dashboard.
 # Values marked sync: false are entered once in the Render dashboard and are never stored in this repo.
+#
+# Free-tier limits: the database expires 30 days after creation, the web service sleeps when idle,
+# and Render has no free cron jobs. The stockpile check at /api/cron/stockpile must be triggered by an
+# external scheduler (see the deployment notes) once the site is live.
 
 databases:
   - name: teeark-db
     databaseName: teeark
     user: teeark
     region: frankfurt
-    plan: basic-256mb
+    plan: free
 
 services:
   - type: web
     name: teeark-web
     runtime: node
     region: frankfurt
-    plan: starter
+    plan: free
     buildCommand: npm ci && npm run build
     # Push the schema first (idempotent), then start the server
     startCommand: npm run db:push && npm start
@@ -24,30 +28,10 @@ services:
           name: teeark-db
           property: connectionString
       - key: SITE_URL
-        sync: false # e.g. https://www.teeark.com
+        sync: false # e.g. https://teeark-web.onrender.com, later https://www.teeark.com
       - key: CRON_SECRET
         generateValue: true
       - key: PAYSTACK_SECRET_KEY
         sync: false # live key from Paystack; leave empty to stay in test-payment mode
       - key: BLOB_READ_WRITE_TOKEN
         sync: false # Vercel Blob token, so product photos survive redeploys
-
-  - type: cron
-    name: teeark-stockpile-check
-    runtime: node
-    region: frankfurt
-    plan: starter
-    schedule: "0 7 * * *" # 07:00 UTC = 08:00 Lagos, daily
-    buildCommand: echo "no build needed"
-    startCommand: 'curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/stockpile"'
-    envVars:
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: teeark-web
-          envVarKey: CRON_SECRET
-      - key: SITE_URL
-        fromService:
-          type: web
-          name: teeark-web
-          envVarKey: SITE_URL
