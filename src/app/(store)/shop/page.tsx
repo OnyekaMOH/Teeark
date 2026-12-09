@@ -107,15 +107,16 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       </div>
 
       <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-sm">
-        <p className="text-muted">
-          {items.length} piece{items.length === 1 ? "" : "s"}
+        <div className="flex min-w-0 items-center gap-4">
+          <p className="whitespace-nowrap text-muted">
+            {items.length} piece{items.length === 1 ? "" : "s"}
+          </p>
           {activeFilters ? (
-            <span>
-              {" · "}
-              <Link href="/shop" className="text-blush-deep underline underline-offset-4">Clear {activeFilters} filter{activeFilters === 1 ? "" : "s"}</Link>
-            </span>
+            <Link href="/shop" className="whitespace-nowrap text-[13px] text-blush-deep underline underline-offset-4">
+              Clear filters
+            </Link>
           ) : null}
-        </p>
+        </div>
         <FilterDropdown
           label="Sort"
           value={SORTS.find((s) => s.value === sp.sort)?.label ?? "Newest"}
