@@ -68,15 +68,42 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <button type="submit" className="inline-flex h-12 items-center gap-2 rounded-full bg-brown px-5 text-sm text-cream"><Search className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Search</span></button>
       </form>
 
-      {/* Category chips: swipe on phones */}
-      <nav aria-label="Categories" className="rail -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+      {/* Phones: category and collection as drop-downs. Works without JavaScript. */}
+      <form action="/shop" className="mt-5 grid grid-cols-2 gap-3 md:hidden" aria-label="Filter pieces">
+        {sp.q ? <input type="hidden" name="q" value={sp.q} /> : null}
+        {sp.sort ? <input type="hidden" name="sort" value={sp.sort} /> : null}
+        <label className="flex flex-col gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-muted">
+          Category
+          <select name="category" defaultValue={sp.category ?? ""} className="h-12 rounded-full border border-blush-deep/25 bg-surface px-4 text-[15px] normal-case tracking-normal text-espresso">
+            <option value="">All categories</option>
+            {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-muted">
+          Collection
+          <select name="collection" defaultValue={sp.collection ?? ""} className="h-12 rounded-full border border-blush-deep/25 bg-surface px-4 text-[15px] normal-case tracking-normal text-espresso">
+            <option value="">Any collection</option>
+            {Object.entries(COLLECTIONS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="col-span-2 h-12 rounded-full bg-brown text-sm font-medium tracking-[0.08em] text-cream transition hover:bg-brown-hover">
+          Show pieces
+        </button>
+      </form>
+
+      {/* Category chips: swipe on laptops */}
+      <nav aria-label="Categories" className="rail -mx-4 mt-5 hidden gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex md:flex-wrap md:px-0">
         <Chip href={link({ category: undefined, collection: sp.collection })} active={!sp.category}>All</Chip>
         {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
           <Chip key={key} href={link({ category: key })} active={sp.category === key}>{label}</Chip>
         ))}
       </nav>
 
-      <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 text-[13px] md:flex-wrap">
+      <div className="mt-3 hidden items-center gap-2 overflow-x-auto pb-1 text-[13px] md:flex md:flex-wrap">
         <span className="shrink-0 text-muted">Collection:</span>
         <Chip href={link({ collection: undefined })} active={!sp.collection} small>Any</Chip>
         {Object.entries(COLLECTIONS).map(([key, label]) => (
